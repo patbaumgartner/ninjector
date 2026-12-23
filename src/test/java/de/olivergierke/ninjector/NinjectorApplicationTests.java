@@ -18,25 +18,30 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  */
 public class NinjectorApplicationTests {
 
-    @Configuration
-    @ComponentScan
-    @DisableFieldInjection
-    static class Config {
-    }
+	@Configuration
+	@ComponentScan
+	@DisableFieldInjection
+	static class Config {
 
-    @SuppressWarnings("resource")
-    @Test
-    public void rejectsFieldInjected() {
-        assertThrows(BeanCreationException.class, () -> new AnnotationConfigApplicationContext(Config.class));
-    }
+	}
 
-    @Component
-    static class MyComponent {
-        @Autowired
-        MyOtherComponent myOtherComponent;
-    }
+	@SuppressWarnings("resource")
+	@Test
+	public void rejectsFieldInjected() {
+		assertThrows(BeanCreationException.class, () -> new AnnotationConfigApplicationContext(Config.class));
+	}
 
-    @Component
-    static class MyOtherComponent {
-    }
+	@Component
+	static class MyComponent {
+
+		@Autowired
+		MyOtherComponent myOtherComponent;
+
+	}
+
+	@Component
+	static class MyOtherComponent {
+
+	}
+
 }

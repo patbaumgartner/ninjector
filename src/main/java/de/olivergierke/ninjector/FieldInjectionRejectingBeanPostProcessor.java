@@ -33,63 +33,64 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * {@link BeanPostProcessor} to scan bean classes to be created for injection
- * annotations on fields and rejecting the
- * instantiation of those bean types.
+ * {@link BeanPostProcessor} to scan bean classes to be created for injection annotations
+ * on fields and rejecting the instantiation of those bean types.
  *
  * @author Oliver Gierke
  */
 @SuppressWarnings("unchecked")
 public class FieldInjectionRejectingBeanPostProcessor implements InstantiationAwareBeanPostProcessor {
 
-    private static final Set<Class<? extends Annotation>> INJECTION_ANNOTATIONS;
-    private static final String ERROR = "Field injection detected at field @%s %s of bean class %s! Use constructor injection instead!";
+	private static final Set<Class<? extends Annotation>> INJECTION_ANNOTATIONS;
 
-    static {
+	private static final String ERROR = "Field injection detected at field @%s %s of bean class %s! Use constructor injection instead!";
 
-        Set<Class<? extends Annotation>> annotations = new HashSet<Class<? extends Annotation>>();
+	static {
 
-        annotations.add(Autowired.class);
+		Set<Class<? extends Annotation>> annotations = new HashSet<Class<? extends Annotation>>();
 
-        for (String annotationName : Arrays.asList("javax.inject.Inject", "jakarta.inject.Inject",
-                "javax.annotation.Resource", "jakarta.annotation.Resource")) {
+		annotations.add(Autowired.class);
 
-            try {
-                annotations.add((Class<? extends Annotation>) ClassUtils.forName(annotationName,
-                        FieldInjectionRejectingBeanPostProcessor.class.getClassLoader()));
-            } catch (ClassNotFoundException o_O) {
-            }
-        }
+		for (String annotationName : Arrays.asList("javax.inject.Inject", "jakarta.inject.Inject",
+				"javax.annotation.Resource", "jakarta.annotation.Resource")) {
 
-        INJECTION_ANNOTATIONS = Collections.unmodifiableSet(annotations);
-    }
+			try {
+				annotations.add((Class<? extends Annotation>) ClassUtils.forName(annotationName,
+						FieldInjectionRejectingBeanPostProcessor.class.getClassLoader()));
+			}
+			catch (ClassNotFoundException o_O) {
+			}
+		}
 
-    /*
-     * (non-Javadoc)
-     * 
-     * @see org.springframework.beans.factory.config.
-     * InstantiationAwareBeanPostProcessorAdapter#postProcessBeforeInstantiation(
-     * java.lang.Class, java.lang.String)
-     */
-    @Override
-    public Object postProcessBeforeInstantiation(final Class<?> beanClass, final String beanName)
-            throws BeansException {
+		INJECTION_ANNOTATIONS = Collections.unmodifiableSet(annotations);
+	}
 
-        ReflectionUtils.doWithFields(beanClass, new FieldCallback() {
+	/*
+	 * (non-Javadoc)
+	 *
+	 * @see org.springframework.beans.factory.config.
+	 * InstantiationAwareBeanPostProcessorAdapter#postProcessBeforeInstantiation(
+	 * java.lang.Class, java.lang.String)
+	 */
+	@Override
+	public Object postProcessBeforeInstantiation(final Class<?> beanClass, final String beanName)
+			throws BeansException {
 
-            @Override
-            public void doWith(Field field) throws IllegalArgumentException, IllegalAccessException {
+		ReflectionUtils.doWithFields(beanClass, new FieldCallback() {
 
-                for (Class<? extends Annotation> annotationType : INJECTION_ANNOTATIONS) {
-                    if (AnnotationUtils.findAnnotation(field, annotationType) != null) {
-                        throw new BeanCreationNotAllowedException(beanName,
-                                String.format(ERROR, annotationType.getSimpleName(), field.getName(),
-                                        beanClass.getSimpleName()));
-                    }
-                }
-            }
-        });
+			@Override
+			public void doWith(Field field) throws IllegalArgumentException, IllegalAccessException {
 
-        return null;
-    }
+				for (Class<? extends Annotation> annotationType : INJECTION_ANNOTATIONS) {
+					if (AnnotationUtils.findAnnotation(field, annotationType) != null) {
+						throw new BeanCreationNotAllowedException(beanName, String.format(ERROR,
+								annotationType.getSimpleName(), field.getName(), beanClass.getSimpleName()));
+					}
+				}
+			}
+		});
+
+		return null;
+	}
+
 }

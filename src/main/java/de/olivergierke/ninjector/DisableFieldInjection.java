@@ -26,8 +26,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Disables field injection for Spring components. Will register infrastructure to reject the instantiation of Spring
- * beans that use injection annotations on fields.
+ * Disables field injection for Spring components. Will register infrastructure to reject
+ * the instantiation of Spring beans that use injection annotations on fields.
  * <p>
  * https://odrotbohm.de/2013/11/why-field-injection-is-evil/
  *
@@ -38,12 +38,14 @@ import java.lang.annotation.Target;
 @Import(DisableFieldInjectionConfiguration.class)
 public @interface DisableFieldInjection {
 
-    @Configuration
-    static class DisableFieldInjectionConfiguration {
+	@Configuration
+	static class DisableFieldInjectionConfiguration {
 
-        @Bean
-        public static FieldInjectionRejectingBeanPostProcessor fieldInjectionRejectionBeanPostProcessor() {
-            return new FieldInjectionRejectingBeanPostProcessor();
-        }
-    }
+		@Bean
+		public static FieldInjectionRejectingBeanPostProcessor fieldInjectionRejectionBeanPostProcessor() {
+			return new FieldInjectionRejectingBeanPostProcessor();
+		}
+
+	}
+
 }
